@@ -115,6 +115,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<style>.hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}.cf-turnstile{margin:10px 0 2px}.ferr{display:none;margin:8px 0 0;color:#c15f3c;font-size:14px}</style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 
@@ -199,15 +201,9 @@
           <li>The Hunting Island day plan</li>
           <li>The wagon checklist island families use</li>
         </ul>
-        <form id="lci-form" method="POST" action="https://assuredcomforthomes.activehosted.com/proc.php" novalidate>
-          <input type="hidden" name="u" value="9">
-          <input type="hidden" name="f" value="9">
-          <input type="hidden" name="s">
-          <input type="hidden" name="c" value="0">
-          <input type="hidden" name="m" value="0">
-          <input type="hidden" name="act" value="sub">
-          <input type="hidden" name="v" value="2">
-          <input type="hidden" name="or" value="ac85cdc0-5e54-42f5-bec9-3d0d6aa5cbd7">
+        <form id="lci-form" method="POST" action="/subscribe" novalidate>
+<input type="hidden" name="g" value="beaches">
+<div class="hp" aria-hidden="true"><label for="website-beaches">Website</label><input id="website-beaches" type="text" name="website" tabindex="-1" autocomplete="off"></div>
           <div class="f">
             <label for="fullname">Full name <i>*</i></label>
             <input id="fullname" type="text" name="fullname" autocomplete="name" required>
@@ -220,7 +216,9 @@
             <label for="phone">Phone <span style="font-weight:400;opacity:.65">(optional)</span></label>
             <input id="phone" type="tel" name="phone" autocomplete="tel">
           </div>
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAGYyTZSTUQpZcciy" data-theme="light" data-size="flexible"></div>
           <button class="btn" type="submit">Get the free guide &rarr;</button>
+<p class="ferr" id="ferr"></p>
           <p class="fine">By submitting, you agree to receive emails from Hilton Head Insider about beaches, things to do and places to stay on Hilton Head Island. Unsubscribe anytime. We never sell your information.</p>
         </form>
       </div>
@@ -292,9 +290,12 @@ window.addEventListener('load',function(){ if(!location.hash){ window.scrollTo(0
 (function(){
   var form=document.getElementById('lci-form');
   var btn=form.querySelector('button[type=submit]');
+  var err=document.getElementById('ferr');
   var THANKS='/family-beaches-thank-you';
+  function fail(msg){ err.textContent=msg; err.style.display='block'; btn.disabled=false; btn.textContent=btn.getAttribute('data-label'); if(window.turnstile){ try{ turnstile.reset(); }catch(e){} } }
+  btn.setAttribute('data-label',btn.textContent);
   form.addEventListener('submit',function(e){
-    e.preventDefault();
+    e.preventDefault(); err.style.display='none';
     var ok=true;
     form.querySelectorAll('input[required]').forEach(function(i){
       var bad=!i.value.trim()||(i.type==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value));
@@ -302,14 +303,18 @@ window.addEventListener('load',function(){ if(!location.hash){ window.scrollTo(0
       if(bad) ok=false;
     });
     if(!ok) return;
-    btn.disabled=true; btn.textContent='Sending…';
-    var done=false;
-    function go(){ if(done) return; done=true; window.location.href=THANKS; }
-    try{
-      fetch(form.action,{method:'POST',body:new FormData(form),mode:'no-cors',credentials:'omit',keepalive:true})
-        .then(go,go);
-      setTimeout(go,4000);
-    }catch(err){ go(); }
+    var fd=new FormData(form);
+    if(!fd.get('cf-turnstile-response')){ fail('One second \u2014 still checking you\u2019re not a robot. Please try again.'); return; }
+    btn.disabled=true; btn.textContent='Sending\u2026';
+    fetch('/subscribe',{method:'POST',body:fd,credentials:'same-origin'})
+      .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+      .then(function(j){
+        if(j&&j.ok){ window.location.href=THANKS; return; }
+        if(j&&j.error==='invalid'){ fail(j.field==='email'?'That email address doesn\u2019t look right.':j.field==='phone'?'That phone number doesn\u2019t look right (or leave it blank).':'Please enter your name as you\u2019d like us to use it.'); return; }
+        if(j&&j.error==='captcha'){ fail('Verification didn\u2019t go through. Please try again.'); return; }
+        fail('Something went wrong on our end. Please try again in a moment.');
+      })
+      .catch(function(){ fail('Couldn\u2019t reach the server. Please check your connection and try again.'); });
   });
 })();
 </script>
