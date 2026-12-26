@@ -927,6 +927,16 @@
     font-weight: 500;
   }
   .dfly-footer .bstrw-author, .dfly-footer .bstrw-verified { text-transform: none; letter-spacing: .3px; }
+  /* Owner lead sits under the copyright in the same sentence-case small print
+     as the host line (the shared footer <p> rule uppercases short legal lines). */
+  .dfly-footer .dfly-owner-note { text-transform: none; letter-spacing: .3px; }
+  .dfly-footer .dfly-owner-brand { white-space: nowrap; }
+  .dfly-footer .dfly-owner-note a {
+    color: var(--ocean);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dfly-footer .dfly-owner-note a:hover { color: var(--ocean-soft); }
 
   /* ===== Lightbox ===== */
   .dfly-lightbox {
@@ -1238,6 +1248,7 @@
 <p class="bstrw-verified">Details verified <time datetime="2026-11-04">November 4, 2026</time></p>
 <p>STR Permit #071104</p>
 <p>© 2026 Assured Comfort Homes</p>
+<p class="dfly-owner-note">Own a Lowcountry vacation rental? Learn about full-service management with <span class="dfly-owner-brand"><a href="https://assuredcomforthomes.com/contact?ref=palmetto-promise">Assured Comfort Homes</a>.</span></p>
 </div></footer>
 <script type="application/ld+json">
 {
